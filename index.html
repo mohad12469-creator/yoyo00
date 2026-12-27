@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>yoyo - Blooming Rose</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: #050203;
+    overflow: hidden;
+    font-family: 'Courier New', Courier, monospace;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function() {
+  const c = document.getElementById('c');
+  const x = c.getContext('2d');
+  let w = 0, h = 0, p = [], sp = [], fw = [], bp = [], em = [];
+  let st = 0, mi = 0, fc = 0, cel = 0, ci = 0;
+  const W = "yoyo";
+  const MSG = "حقق عليا يبطتي بجد المرة دي انا جيت عليكي اة بس بسبب ضغط الي كان عليا والله الموضوع بالنسبة  ليا مش عادي انتي طيبة وانا بحبك بس عايزك تسمعي كلامي بس دة الي انا طالبة منك بجد اسف على طريقتي واسلوبي بس كنت مدايق بجد حقق عليا  واانا اسف بس اسمعي كلامي بقا المرة الي جاية انا بحبك اوي اوي اوي اوي وشيلي من دماغك فكرة اني اشوف غيرك دي عشان اة اانا مدايق منك ومكنتش بتكلم ولو اتكلمت بتكون بطريقة وحشة بس مش هسيبك بردو وخلي بالك اديتك غمزة عندعربية مش عارف بقا انتي شفتيها ولا لا بس بجد حقق عليا من كلامي و اسلوبي وانا بحبك اوي اوي اوي اوي ومقدرش ابص لغير
+ك😍❤️❤️❤️❤️❤️💓💞💞💓💗💗💓💞💞 ."
+
+  function nc() {
+    return W[(ci++) % W.length];
+  }
+
+  function init() {
+    w = c.width = window.innerWidth || document.documentElement.clientWidth || 360;
+    h = c.height = window.innerHeight || document.documentElement.clientHeight || 640;
+    if (w === 0 || h === 0) return;
+
+    p = []; sp = []; fw = []; bp = []; em = [];
+    st = 0; mi = 0; ci = 0; cel = 0;
+
+    const cx = w / 2;
+    const cy = h / 2 - 60;
+    const sc = Math.max(0.45, Math.min(w, h) / 600);
+
+    // 1. الساق المنحني
+    for (let t = 0; t <= 1; t += 0.012) {
+      let sx = cx + Math.sin(t * Math.PI) * 18 * sc;
+      let sy = cy + 45 * sc + t * 175 * sc;
+      p.push({
+        x: sx,
+        y: sy,
+        ch: nc(),
+        cl: `rgb(${35 + Math.random() * 25 | 0},${155 + Math.random() * 55 | 0},${55 + Math.random() * 25 | 0})`,
+        sz: Math.max(8, 11 * sc),
+        gl: false
+      });
+    }
+
+    // 2. أوراق الشجر
+    [-1, 1].forEach((dir, idx) => {
+      let by = cy + (105 + idx * 35) * sc;
+      let bx = cx + Math.sin((0.35 + idx * 0.2) * Math.PI) * 18 * sc;
+      for (let u = 0; u <= 1; u += 0.045) {
+        let lw = Math.sin(u * Math.PI) * 26 * sc;
+        for (let v = -1; v <= 1; v += 0.25) {
+          let lx = bx + dir * (u * 65 * sc) + v * lw * 0.35;
+          let ly = by - u * 25 * sc + v * lw;
+          let isVein = Math.abs(v) < 0.15;
+          p.push({
+            x: lx,
+            y: ly,
+            ch: nc(),
+            cl: isVein ? '#7aff99' : `rgb(${30 + Math.random() * 30 | 0},${140 + Math.random() * 60 | 0},${50 + Math.random() * 30 | 0})`,
+            sz: Math.max(7, (isVein ? 10 : 9) * sc),
+            gl: isVein
+          });
+        }
+      }
+    });
+
+    // 3. البتلات بنمط الحلزون الذهبي
+    const petals = 240;
+    for (let i = 0; i < petals; i++) {
+      let ratio = i / petals;
+      let angle = i * 2.39996;
+      let radius = Math.sqrt(ratio) * 125 * sc;
+
+      let r = Math.min(255, 150 + ratio * 105) | 0;
+      let g = Math.min(255, 10 + Math.pow(ratio, 2.2) * 110) | 0;
+      let b = Math.min(255, 40 + Math.pow(ratio, 1.8) * 120) | 0;
+      let cl = ratio > 0.88 ? '#ffcf87' : `rgb(${r},${g},${b})`;
+
+      for (let k = -1; k <= 1; k++) {
+        let subA = angle + k * 0.18;
+        let subR = radius + (k === 0 ? 4 * sc : 0);
+        p.push({
+          x: cx + Math.cos(subA) * subR,
+          y: cy + Math.sin(subA) * subR * 0.85 - (1 - ratio) * 15 * sc,
+          ch: nc(),
+          cl: cl,
+          sz: Math.max(7, (8.5 + ratio * 5.5) * sc),
+          gl: ratio > 0.75 || ratio < 0.15
+        });
+      }
+    }
+
+    // 4. الشرارات الذهبية
+    for (let i = 0; i < 90; i++) {
+      sp.push({
+        x: cx + (Math.random() - 0.5) * 420 * sc,
+        y: cy + (Math.random() - 0.5) * 420 * sc,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: -0.3 - Math.random() * 0.8,
+        ch: ['*', '.', '✦', '·'][Math.random() * 4 | 0]
+      });
+    }
+  }
+
+  function boom(bx, by, cl) {
+    for (let i = 0; i < 36; i++) {
+      let a = Math.PI * 2 * i / 36;
+      let v = 1.5 + Math.random() * 4;
+      bp.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, cl: cl, a: 1, d: 0.018, sz: 2.5 });
+    }
+    const ejs = ['❤️', '💖', '💋', '😘', '💕'];
+    for (let i = 0; i < 5; i++) {
+      em.push({
+        x: bx + (Math.random() - 0.5) * 40,
+        y: by + (Math.random() - 0.5) * 40,
+        vx: (Math.random() - 0.5) * 2.5,
+        vy: -1.5 - Math.random() * 2.5,
+        e: ejs[Math.random() * 5 | 0],
+        sz: 22 + Math.random() * 10,
+        a: 1,
+        d: 0.008
+      });
+    }
+  }
+
+  function loop() {
+    fc++;
+    if (w === 0 || h === 0) {
+      init();
+      requestAnimationFrame(loop);
+      return;
+    }
+
+    x.fillStyle = 'rgba(5,2,3,0.28)';
+    x.fillRect(0, 0, w, h);
+
+    if (st < p.length) st += 16;
+
+    for (let i = 0; i < Math.min(st, p.length); i++) {
+      let q = p[i];
+      x.font = `bold ${q.sz}px Courier New`;
+      x.fillStyle = q.cl;
+      x.shadowColor = q.cl;
+      x.shadowBlur = q.gl ? 8 : 0;
+      x.fillText(q.ch, q.x, q.y);
+    }
+
+    const sc = Math.max(0.45, Math.min(w, h) / 600);
+
+    if (st >= p.length * 0.85) {
+      x.font = `bold ${Math.max(20, 32 * sc)}px Courier New`;
+      x.textAlign = 'center';
+      x.fillStyle = '#ffcf70';
+      x.shadowColor = '#ff4d4d';
+      x.shadowBlur = 16;
+      x.fillText('yoyo', w / 2, h / 2 + 205 * sc);
+    }
+
+    if (st >= p.length) {
+      if (fc % 3 === 0 && mi < MSG.length) mi++;
+      x.font = `bold ${Math.max(12, 18 * sc)}px Courier New`;
+      x.textAlign = 'center';
+      x.fillStyle = '#ffe6eb';
+      x.shadowColor = '#ff3366';
+      x.shadowBlur = 10;
+      x.fillText(MSG.slice(0, mi), w / 2, h / 2 + 245 * sc);
+
+      if (mi >= MSG.length) {
+        if (!cel) {
+          cel = 1;
+          for (let k = 0; k < 4; k++) {
+            fw.push({
+              x: Math.random() * w * 0.8 + w * 0.1,
+              y: h,
+              ty: Math.random() * h * 0.4 + h * 0.1,
+              vy: -8,
+              cl: ['#ff2a6d', '#ffcf70', '#ff66b2', '#ffd700'][k]
+            });
+          }
+        }
+        if (fc % 35 === 0) {
+          fw.push({
+            x: Math.random() * w * 0.8 + w * 0.1,
+            y: h,
+            ty: Math.random() * h * 0.4 + h * 0.1,
+            vy: -8,
+            cl: ['#ff2a6d', '#ffcf70', '#ff66b2', '#ffd700'][Math.random() * 4 | 0]
+          });
+        }
+        if (fc % 20 === 0) {
+          em.push({
+            x: Math.random() * w,
+            y: h + 20,
+            vx: (Math.random() - 0.5) * 1.5,
+            vy: -2.5,
+            e: ['❤️', '💖', '💋', '😘'][Math.random() * 4 | 0],
+            sz: 24,
+            a: 1,
+            d: 0.005
+          });
+        }
+      }
+    }
+
+    x.textAlign = 'start';
+    x.shadowBlur = 8;
+    x.shadowColor = '#ffaa33';
+    sp.forEach(s => {
+      s.x += s.vx;
+      s.y += s.vy;
+      if (s.y < 0) s.y = h;
+      x.font = '14px Courier New';
+      x.fillStyle = 'rgba(255,190,90,0.7)';
+      x.fillText(s.ch, s.x, s.y);
+    });
+
+    for (let i = fw.length - 1; i >= 0; i--) {
+      let f = fw[i];
+      f.y += f.vy;
+      x.beginPath();
+      x.arc(f.x, f.y, 3, 0, Math.PI * 2);
+      x.fillStyle = f.cl;
+      x.shadowColor = f.cl;
+      x.shadowBlur = 12;
+      x.fill();
+      if (f.y <= f.ty) {
+        boom(f.x, f.y, f.cl);
+        fw.splice(i, 1);
+      }
+    }
+
+    for (let i = bp.length - 1; i >= 0; i--) {
+      let b = bp[i];
+      b.x += b.vx;
+      b.y += b.vy;
+      b.vy += 0.06;
+      b.a -= b.d;
+      if (b.a <= 0) { bp.splice(i, 1); continue; }
+      x.save();
+      x.globalAlpha = b.a;
+      x.beginPath();
+      x.arc(b.x, b.y, b.sz, 0, Math.PI * 2);
+      x.fillStyle = b.cl;
+      x.fill();
+      x.restore();
+    }
+
+    for (let i = em.length - 1; i >= 0; i--) {
+      let e = em[i];
+      e.x += e.vx;
+      e.y += e.vy;
+      e.a -= e.d;
+      if (e.a <= 0 || e.y < -50) { em.splice(i, 1); continue; }
+      x.save();
+      x.globalAlpha = e.a;
+      x.shadowBlur = 0;
+      x.font = `${e.sz}px Arial`;
+      x.fillText(e.e, e.x, e.y);
+      x.restore();
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', init);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { init(); loop(); });
+  } else {
+    init();
+    loop();
+  }
+})();
+</script>
+</body>
+</html>
